@@ -52,7 +52,7 @@ void GattManagerInterface::runGetObjectsAction()
                                                        QStringLiteral("GetManagedObjects"));
 
     QDBusPendingCallWatcher *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call));
-    connect(watcher, &QDBusPendingCallWatcher::finished, [this](QDBusPendingCallWatcher *watcher) {
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *watcher) {
         const QDBusPendingReply<DBusManagerStruct> &reply = *watcher;
         watcher->deleteLater();
         if (reply.isError()) {

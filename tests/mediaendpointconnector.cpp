@@ -59,7 +59,7 @@ MediaEndpointConnector::MediaEndpointConnector(Manager *manager, QObject *parent
     : QObject(parent)
     , m_manager(manager)
 {
-    connect(manager, &Manager::deviceChanged, [this](DevicePtr device) {
+    connect(manager, &Manager::deviceChanged, this, [this](DevicePtr device) {
         connect(device.data(), &Device::mediaTransportChanged, this, &MediaEndpointConnector::onTransportChanged);
     });
 
@@ -86,17 +86,17 @@ void MediaEndpointConnector::onTransportChanged(MediaTransportPtr transport)
         return;
     }
 
-    connect(transport.data(), &MediaTransport::stateChanged, [transport](MediaTransport::State state) {
+    connect(transport.data(), &MediaTransport::stateChanged, transport.data(), [transport](MediaTransport::State state) {
         qDebug() << "Transport state:" << state;
 
         if (state == MediaTransport::State::Pending) {
             TPendingCall<QDBusUnixFileDescriptor, uint16_t, uint16_t> *fd = transport->tryAcquire();
-            connect(fd, &PendingCall::finished, [fd]() {
+            connect(fd, &PendingCall::finished, fd, [fd]() {
                 qDebug() << "fd: " << fd->valueAt<0>().fileDescriptor() << "mtu read:" << fd->valueAt<1>() << "mtu write:" << fd->valueAt<2>();
             });
         }
     });
-    connect(transport.data(), &MediaTransport::volumeChanged, [](quint16 volume) {
+    connect(transport.data(), &MediaTransport::volumeChanged, transport.data(), [](quint16 volume) {
         qDebug() << "Transport volume:" << volume;
     });
 }

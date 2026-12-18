@@ -273,7 +273,7 @@ PendingCall::PendingCall(const QDBusPendingCall &call, ExternalProcessor externa
     qDBusRegisterMetaType<QVariantMapList>();
 
     d->m_watcher = new QDBusPendingCallWatcher(call, this);
-    connect(d->m_watcher, &QDBusPendingCallWatcher::finished, [externalProcessor, this](QDBusPendingCallWatcher *watcher) {
+    connect(d->m_watcher, &QDBusPendingCallWatcher::finished, this, [externalProcessor, this](QDBusPendingCallWatcher *watcher) {
         externalProcessor(watcher, std::bind(&PendingCallPrivate::processError, d.get(), std::placeholders::_1), &d->m_value);
         d->emitFinished();
     });

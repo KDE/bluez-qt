@@ -59,7 +59,7 @@ LeServer::LeServer(Manager *manager, QObject *parent)
     m_characteristicWriteTimer.start();
 
     static int charValue = 1;
-    QObject::connect(&m_characteristicWriteTimer, &QTimer::timeout, [this]() {
+    QObject::connect(&m_characteristicWriteTimer, &QTimer::timeout, this, [this]() {
         m_notifyingCharacteristic->writeValue(QByteArray::number(charValue++));
     });
 }
