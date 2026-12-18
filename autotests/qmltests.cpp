@@ -50,15 +50,13 @@ public Q_SLOTS:
         }
         properties.remove(QStringLiteral("_toDBusObjectPath"));
 
-        QMapIterator<QString, QVariant> it(properties);
-        while (it.hasNext()) {
-            it.next();
-            if (it.key() == QLatin1String("UUIDs")) {
-                properties[it.key()] = it.value().toStringList();
-            } else if (it.value().userType() == QMetaType::QVariantMap) {
-                QVariantMap props = it.value().toMap();
+        for (auto [key, value] : properties.asKeyValueRange()) {
+            if (key == QLatin1String("UUIDs")) {
+                properties[key] = value.toStringList();
+            } else if (value.typeId() == QMetaType::QVariantMap) {
+                QVariantMap props = value.toMap();
                 processProperties(props);
-                properties[it.key()] = props;
+                properties[key] = props;
             }
         }
     }
